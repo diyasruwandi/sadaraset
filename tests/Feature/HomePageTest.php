@@ -22,6 +22,7 @@ class HomePageTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Home')
             ->has('assetClasses', 4)
+            ->has('valuationCases', 2)
             ->where('assetBenchmarks.cash', 5.15)
             ->where('assetBenchmarks.fixed', 6.4)
             ->where('assetBenchmarks.equity', 11.5)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KasusValuasi;
 use App\Models\KelasAset;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,7 +11,7 @@ use Inertia\Response;
 class HomeController extends Controller
 {
     /**
-     * Display the SadarAset Modul A & Modul B workspace via Inertia + React.
+     * Display the SadarAset workspace via Inertia + React.
      */
     public function __invoke(Request $request): Response
     {
@@ -26,9 +27,14 @@ class HomeController extends Controller
             'equity' => (float) ($benchmarksByCode->get('INDEX_STOCK')?->default_benchmark_cagr ?? 11.50),
         ];
 
+        $valuationCases = KasusValuasi::query()
+            ->orderBy('case_type')
+            ->get();
+
         return Inertia::render('Home', [
             'assetClasses' => $assetClasses,
             'assetBenchmarks' => $assetBenchmarks,
+            'valuationCases' => $valuationCases,
         ]);
     }
 }

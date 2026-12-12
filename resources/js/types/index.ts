@@ -17,7 +17,20 @@ export interface AssetBenchmarks {
     equity: number;
 }
 
-export type SimulatorTab = 'profiler' | 'compounding';
+export type ValuationCaseType = 'FCA_TRAP' | 'VALUE_COMPOUNDER';
+
+export interface ValuationCase {
+    id: number;
+    emiten_symbol: string;
+    case_type: ValuationCaseType;
+    title: string;
+    description: string;
+    fair_value_estimate: string | number;
+    market_price_peak: string | number;
+    financial_outcome_metrics: Record<string, string>;
+}
+
+export type SimulatorTab = 'profiler' | 'compounding' | 'antifomo';
 
 export interface ProfilerState {
     age: number;
