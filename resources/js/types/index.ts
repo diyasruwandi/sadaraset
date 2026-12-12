@@ -19,9 +19,19 @@ export interface AssetBenchmarks {
 
 export type SimulatorTab = 'profiler' | 'compounding';
 
-export interface ProfileSyncPayload {
+export interface ProfilerState {
     age: number;
     monthlyBudget: number;
-    expectedReturnPct: number;
+    burdenCategory: 0 | 1 | 2;
+}
+
+export interface CompoundingState {
+    monthlyContribution: number;
+    annualReturnPct: number;
     years: number;
+    stepUpPct: number;
+    inflationPct: number;
+    targetAmount: number;
+    dailyExpense: number;
+    syncedFromProfiler: boolean;
 }

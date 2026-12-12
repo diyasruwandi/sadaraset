@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { calculateAssetAllocation, formatIDR } from '../financial-engine';
 import type { BurdenCategory } from '../financial-engine';
-import type { AssetBenchmarks, ProfileSyncPayload } from '../types';
+import type { AssetBenchmarks, ProfilerState } from '../types';
+import CurrencyInput from './CurrencyInput';
 import PojkDisclaimer from './PojkDisclaimer';
 
 const BURDEN_OPTIONS: ReadonlyArray<{ value: BurdenCategory; title: string; desc: string }> = [
@@ -18,48 +19,39 @@ const QUICK_BUDGETS: ReadonlyArray<{ label: string; value: number }> = [
 ];
 
 interface ProfilerModuleProps {
+    profiler: ProfilerState;
     assetBenchmarks: AssetBenchmarks;
-    onApplyProfile: (profile: ProfileSyncPayload) => void;
+    onChange: (next: ProfilerState) => void;
+    onGoToCompounding: () => void;
 }
 
-export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: ProfilerModuleProps) {
-    const [age, setAge] = useState<number>(26);
-    const [monthlyBudget, setMonthlyBudget] = useState<number>(1500000);
-    const [burdenCategory, setBurdenCategory] = useState<BurdenCategory>(0);
-
+export default function ProfilerModule({
+    profiler,
+    assetBenchmarks,
+    onChange,
+    onGoToCompounding,
+}: ProfilerModuleProps) {
     const result = useMemo(
         () =>
             calculateAssetAllocation({
-                age,
-                monthlyBudget,
-                burdenCategory,
+                age: profiler.age,
+                monthlyBudget: profiler.monthlyBudget,
+                burdenCategory: profiler.burdenCategory,
                 assetBenchmarks,
             }),
-        [age, monthlyBudget, burdenCategory, assetBenchmarks],
+        [profiler.age, profiler.monthlyBudget, profiler.burdenCategory, assetBenchmarks],
     );
 
     return (
-        <section id="modul-profiler" className="scroll-mt-10">
-            <div className="mb-5 max-w-2xl space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                    Langkah 1 &bull; Bagi Pos Uang Sesuai Kondisi Hidup
-                </p>
-                <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
-                    Seberapa Besar Pos Aman vs Pos Pertumbuhan untuk Anda?
-                </h2>
-                <p className="text-sm text-gray-600">
-                    Geser usia, masukkan uang yang bisa disisihkan tiap bulan, dan pilih tanggungan keluarga Anda. Pembagian langsung berubah otomatis.
-                </p>
-            </div>
-
+        <section id="modul-profiler" className="space-y-4">
             <div className="grid gap-6 lg:grid-cols-12">
                 <div className="space-y-5 rounded-lg border border-gray-200 bg-white p-5 shadow-sm lg:col-span-5">
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <label htmlFor="profiler-age" className="text-sm font-medium text-gray-700">
+                            <label htmlFor="profiler-age" className="text-xs font-medium text-gray-700">
                                 Usia Anda Saat Ini
                             </label>
-                            <span className="text-sm font-bold text-gray-900 tabular-nums">{age} tahun</span>
+                            <span className="text-sm font-bold text-gray-900 tabular-nums">{profiler.age} tahun</span>
                         </div>
                         <input
                             id="profiler-age"
@@ -67,37 +59,37 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
                             min={17}
                             max={65}
                             step={1}
-                            value={age}
-                            onChange={(e) => setAge(Number(e.target.value))}
+                            value={profiler.age}
+                            onChange={(e) => onChange({ ...profiler, age: Number(e.target.value) })}
                             className="w-full accent-emerald-600"
                         />
                         <div className="flex justify-between text-xs text-gray-400">
                             <span>17 th</span>
-                            <span>40+ th (Kejar Pensiun)</span>
+                            <span>40+ th (Mode Jaga Modal)</span>
                             <span>65 th</span>
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label htmlFor="profiler-budget" className="block text-sm font-medium text-gray-700">
-                            Uang yang Bisa Disisihkan Tiap Bulan (Rp)
-                        </label>
-                        <input
+                        <CurrencyInput
                             id="profiler-budget"
-                            type="number"
+                            label="Dana yang Bisa Disisihkan Tiap Bulan"
+                            value={profiler.monthlyBudget}
                             min={10000}
                             step={50000}
-                            value={monthlyBudget}
-                            onChange={(e) => setMonthlyBudget(Math.max(0, Number(e.target.value) || 0))}
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 tabular-nums focus:border-emerald-600 focus:outline-none"
+                            onChange={(monthlyBudget) => onChange({ ...profiler, monthlyBudget })}
                         />
-                        <div className="flex flex-wrap gap-2 pt-1">
+                        <div className="flex flex-wrap gap-2">
                             {QUICK_BUDGETS.map((preset) => (
                                 <button
                                     key={preset.value}
                                     type="button"
-                                    onClick={() => setMonthlyBudget(preset.value)}
-                                    className="rounded border border-gray-300 bg-gray-50 px-2.5 py-1 text-xs text-gray-700 hover:bg-gray-100"
+                                    onClick={() => onChange({ ...profiler, monthlyBudget: preset.value })}
+                                    className={`rounded border px-2.5 py-1 text-xs transition ${
+                                        profiler.monthlyBudget === preset.value
+                                            ? 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800'
+                                            : 'border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100'
+                                    }`}
                                 >
                                     {preset.label}
                                 </button>
@@ -106,16 +98,16 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
                     </div>
 
                     <div className="space-y-2">
-                        <span className="block text-sm font-medium text-gray-700">Tanggungan Keluarga Saat Ini</span>
+                        <span className="block text-xs font-medium text-gray-700">Tanggungan Keluarga Saat Ini</span>
                         <div className="grid gap-2">
                             {BURDEN_OPTIONS.map((opt) => {
-                                const isActive = burdenCategory === opt.value;
+                                const isActive = profiler.burdenCategory === opt.value;
 
                                 return (
                                     <button
                                         key={opt.value}
                                         type="button"
-                                        onClick={() => setBurdenCategory(opt.value)}
+                                        onClick={() => onChange({ ...profiler, burdenCategory: opt.value })}
                                         className={`flex flex-col rounded-md border px-3.5 py-2.5 text-left transition ${
                                             isActive
                                                 ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
@@ -135,13 +127,13 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
                             <div>
-                                <p className="text-xs text-gray-500">Saran Strategi untuk Kondisi Anda</p>
-                                <h3 className="text-lg font-bold text-gray-900">{result.strategyLabel}</h3>
+                                <p className="text-xs text-gray-500">Rekomendasi Strategi</p>
+                                <h2 className="text-lg font-bold text-gray-900">{result.strategyLabel}</h2>
                             </div>
                             <div className="flex items-center gap-2">
                                 {result.catchUpMode && (
                                     <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                                        Mode Kejar Pensiun Aktif
+                                        Mode Kejar Pensiun
                                     </span>
                                 )}
                                 <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
@@ -156,7 +148,7 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
                             <div className="flex items-center justify-between text-xs font-medium text-gray-600">
                                 <span>Pembagian 3 Pos Uang</span>
                                 <span className="tabular-nums">
-                                    Perkiraan tumbuh rata-rata: {result.weightedExpectedReturnPct}% per tahun
+                                    Perkiraan tumbuh rata-rata: {result.weightedExpectedReturnPct}% / thn
                                 </span>
                             </div>
                             <div className="flex h-3 w-full overflow-hidden rounded-full bg-gray-100">
@@ -222,7 +214,7 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
 
                         <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs leading-relaxed text-emerald-950">
                             <span className="font-semibold">Intinya untuk Anda:</span> Dari{' '}
-                            <strong>{formatIDR(monthlyBudget)}</strong> per bulan, amankan dulu{' '}
+                            <strong>{formatIDR(profiler.monthlyBudget)}</strong> per bulan, amankan dulu{' '}
                             <strong>{formatIDR(result.monthlyAmounts.cash + result.monthlyAmounts.fixed)}</strong> ke pos
                             aman (dana darurat &amp; SBN), lalu sisanya{' '}
                             <strong>{formatIDR(result.monthlyAmounts.equity)}</strong> baru diinvestasikan untuk
@@ -237,17 +229,10 @@ export default function ProfilerModule({ assetBenchmarks, onApplyProfile }: Prof
                             </span>
                             <button
                                 type="button"
-                                onClick={() =>
-                                    onApplyProfile({
-                                        age: result.age,
-                                        monthlyBudget,
-                                        expectedReturnPct: result.weightedExpectedReturnPct,
-                                        years: Math.max(5, result.yearsToRetirement || 15),
-                                    })
-                                }
+                                onClick={onGoToCompounding}
                                 className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700"
                             >
-                                Hitung Hasil Tabungan dari Profil Ini &rarr;
+                                Lihat Proyeksi Hasil Tabungan &rarr;
                             </button>
                         </div>
 
