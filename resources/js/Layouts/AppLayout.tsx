@@ -9,7 +9,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     <Link href="/" className="text-lg font-bold text-gray-900">
                         SadarAset
                     </Link>
-                    <span className="text-xs text-gray-500">Simulasi Keuangan (Modul A &amp; B)</span>
+                    <span className="text-xs text-gray-500">Simulasi Keuangan (Modul A–C)</span>
                 </div>
             </header>
 

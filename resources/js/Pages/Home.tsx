@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { calculateAssetAllocation, ENGINE_CONSTANTS } from '../financial-engine';
 import AppLayout from '../Layouts/AppLayout';
+import AntiFomoModule from '../Components/AntiFomoModule';
 import HeroSection from '../Components/HeroSection';
 import ProfilerModule from '../Components/ProfilerModule';
 import CompoundingModule from '../Components/CompoundingModule';
@@ -11,6 +12,7 @@ import type {
     CompoundingState,
     ProfilerState,
     SimulatorTab,
+    ValuationCase,
 } from '../types';
 
 const STORAGE_KEY = 'sadaraset_modul_ab_v1';
@@ -18,6 +20,7 @@ const STORAGE_KEY = 'sadaraset_modul_ab_v1';
 interface HomeProps {
     assetClasses: AssetClass[];
     assetBenchmarks: AssetBenchmarks;
+    valuationCases: ValuationCase[];
 }
 
 interface PersistedWorkspace {
@@ -76,13 +79,15 @@ function readStoredWorkspace(): PersistedWorkspace | null {
     }
 }
 
-export default function Home({ assetClasses, assetBenchmarks }: HomeProps) {
+export default function Home({ assetClasses, assetBenchmarks, valuationCases }: HomeProps) {
     const initialData = useMemo(() => {
         const stored = readStoredWorkspace();
         const profiler = stored?.profiler ?? getDefaultProfiler();
         const compounding = stored?.compounding ?? getDefaultCompounding(profiler, assetBenchmarks);
         const activeTab: SimulatorTab =
-            stored?.activeTab === 'compounding' ? 'compounding' : 'profiler';
+            stored?.activeTab === 'compounding' || stored?.activeTab === 'antifomo'
+                ? stored.activeTab
+                : 'profiler';
 
         return { activeTab, profiler, compounding };
     }, [assetBenchmarks]);
@@ -135,7 +140,7 @@ export default function Home({ assetClasses, assetBenchmarks }: HomeProps) {
 
     return (
         <AppLayout>
-            <Head title="Bagi Pos Uang & Hitung Hasil Nabung" />
+            <Head title="Bagi Pos Uang, Hitung Hasil Nabung & Cek Anti-FOMO" />
 
             <div className="space-y-6">
                 <HeroSection assetClasses={assetClasses} />
@@ -164,6 +169,17 @@ export default function Home({ assetClasses, assetBenchmarks }: HomeProps) {
                                 }`}
                             >
                                 02. Modul B &mdash; Hitung Hasil Nabung
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('antifomo')}
+                                className={`border-b-2 px-1 py-3 text-sm font-medium transition ${
+                                    activeTab === 'antifomo'
+                                        ? 'border-emerald-600 text-emerald-700'
+                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                                }`}
+                            >
+                                03. Modul C &mdash; Cek Aman vs Jebakan
                             </button>
                         </nav>
 
@@ -194,6 +210,14 @@ export default function Home({ assetClasses, assetBenchmarks }: HomeProps) {
                             state={compounding}
                             onChange={setCompounding}
                             onResyncFromProfiler={handleResyncFromProfiler}
+                        />
+                    )}
+
+                    {activeTab === 'antifomo' && (
+                        <AntiFomoModule
+                            fixedBenchmarkPct={assetBenchmarks?.fixed ?? 6.4}
+                            equityBenchmarkPct={assetBenchmarks?.equity ?? 11.5}
+                            valuationCases={valuationCases}
                         />
                     )}
                 </div>
