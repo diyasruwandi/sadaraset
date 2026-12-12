@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -30,6 +31,7 @@ class HomePageTest extends TestCase
     public function test_home_page_uses_https_asset_urls_behind_ngrok_proxy(): void
     {
         $this->seed(DatabaseSeeder::class);
+        Vite::useHotFile(storage_path('framework/testing-no-hot'));
 
         $response = $this->withHeaders([
             'X-Forwarded-Proto' => 'https',
