@@ -1,7 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 
 export default function AppLayout({ children }: PropsWithChildren) {
+    const { url } = usePage();
+    const isHome = url === '/' || url.startsWith('/?');
+    const isLiteracy = url.startsWith('/literasi');
+
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
             <header className="border-b border-slate-200 bg-white">
@@ -10,7 +14,29 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
                         <span>SadarAset</span>
                     </Link>
-                    <span className="text-xs text-slate-500">Edukasi Investasi &amp; Ketahanan Finansial</span>
+
+                    <nav className="flex items-center gap-2 text-xs font-medium">
+                        <Link
+                            href="/"
+                            className={`rounded-md px-3 py-1.5 transition ${
+                                isHome
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                        >
+                            Simulasi
+                        </Link>
+                        <Link
+                            href="/literasi"
+                            className={`rounded-md px-3 py-1.5 transition ${
+                                isLiteracy
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                        >
+                            Literasi &amp; Kuis
+                        </Link>
+                    </nav>
                 </div>
             </header>
 
