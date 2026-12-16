@@ -1,4 +1,4 @@
-import type { Chart as ChartInstance, ChartConfiguration } from 'chart.js';
+import type { Chart as ChartInstance, ChartConfiguration, ChartType } from 'chart.js';
 import type { AssetBenchmarks } from './types/index.ts';
 
 /**
@@ -1007,10 +1007,10 @@ export function scoreLiteracyQuiz(
  */
 const chartRegistry = new WeakMap<HTMLCanvasElement, ChartInstance>();
 
-export function renderChartSafely(
+export function renderChartSafely<TType extends ChartType = ChartType>(
     canvas: HTMLCanvasElement | null,
     ChartConstructor: typeof ChartInstance,
-    config: ChartConfiguration,
+    config: ChartConfiguration<TType, number[], string>,
 ): ChartInstance | null {
     if (!canvas || !ChartConstructor) {
         return null;
@@ -1022,7 +1022,7 @@ export function renderChartSafely(
         chartRegistry.delete(canvas);
     }
 
-    const instance = new ChartConstructor(canvas, config);
+    const instance = new ChartConstructor(canvas, config as ChartConfiguration);
     chartRegistry.set(canvas, instance);
 
     return instance;

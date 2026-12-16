@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KasusValuasi;
 use App\Models\KelasAset;
+use App\Models\SejarahKrisis;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,10 +32,15 @@ class HomeController extends Controller
             ->orderBy('case_type')
             ->get();
 
+        $crises = SejarahKrisis::query()
+            ->orderBy('period_year')
+            ->get();
+
         return Inertia::render('Home', [
             'assetClasses' => $assetClasses,
             'assetBenchmarks' => $assetBenchmarks,
             'valuationCases' => $valuationCases,
+            'crises' => $crises,
         ]);
     }
 }

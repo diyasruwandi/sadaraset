@@ -30,7 +30,22 @@ export interface ValuationCase {
     financial_outcome_metrics: Record<string, string>;
 }
 
-export type SimulatorTab = 'profiler' | 'compounding' | 'antifomo';
+export interface CrisisContextData {
+    labels: string[];
+    index_points: number[];
+}
+
+export interface HistoricalCrisis {
+    id: number;
+    crisis_name: string;
+    period_year: string;
+    ihsg_max_drawdown_pct: string | number;
+    recovery_duration_months: number;
+    lesson_learned: string;
+    context_data: CrisisContextData;
+}
+
+export type SimulatorTab = 'profiler' | 'compounding' | 'antifomo' | 'disiplin';
 
 export interface ProfilerState {
     age: number;

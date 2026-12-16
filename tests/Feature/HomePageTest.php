@@ -23,6 +23,7 @@ class HomePageTest extends TestCase
             ->component('Home')
             ->has('assetClasses', 4)
             ->has('valuationCases', 2)
+            ->has('crises', 3)
             ->where('assetBenchmarks.cash', 5.15)
             ->where('assetBenchmarks.fixed', 6.4)
             ->where('assetBenchmarks.equity', 11.5)
