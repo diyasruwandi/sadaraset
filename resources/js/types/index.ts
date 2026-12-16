@@ -45,6 +45,22 @@ export interface HistoricalCrisis {
     context_data: CrisisContextData;
 }
 
+export interface ClassicBook {
+    title: string;
+    author: string;
+    core_concept: string;
+    idx_application: string;
+    quote: string;
+}
+
+export interface LiteracyQuizQuestion {
+    id: string;
+    prompt: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+}
+
 export type SimulatorTab = 'profiler' | 'compounding' | 'antifomo' | 'disiplin';
 
 export interface ProfilerState {
