@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             KelasAsetSeeder::class,
             SejarahKrisisSeeder::class,
             KasusValuasiSeeder::class,
+            BukuKlasikSeeder::class,
+            KuisLiterasiSeeder::class,
         ]);
     }
 }
