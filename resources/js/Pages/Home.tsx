@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import { calculateAssetAllocation, ENGINE_CONSTANTS } from '../financial-engine';
 import AppLayout from '../Layouts/AppLayout';
 import AntiFomoModule from '../Components/AntiFomoModule';
+import DisciplineModule from '../Components/DisciplineModule';
 import HeroSection from '../Components/HeroSection';
 import ProfilerModule from '../Components/ProfilerModule';
 import CompoundingModule from '../Components/CompoundingModule';
@@ -10,6 +11,7 @@ import type {
     AssetBenchmarks,
     AssetClass,
     CompoundingState,
+    HistoricalCrisis,
     ProfilerState,
     SimulatorTab,
     ValuationCase,
@@ -17,10 +19,18 @@ import type {
 
 const STORAGE_KEY = 'sadaraset_modul_ab_v1';
 
+const WORKSPACE_TABS: ReadonlyArray<{ id: SimulatorTab; label: string }> = [
+    { id: 'profiler', label: '01. Bagi Pos Uang' },
+    { id: 'compounding', label: '02. Hitung Hasil Nabung' },
+    { id: 'antifomo', label: '03. Cek Aman vs Jebakan' },
+    { id: 'disiplin', label: '04. Uji Sabar & Krisis' },
+];
+
 interface HomeProps {
     assetClasses: AssetClass[];
     assetBenchmarks: AssetBenchmarks;
     valuationCases: ValuationCase[];
+    crises: HistoricalCrisis[];
 }
 
 interface PersistedWorkspace {
@@ -79,13 +89,15 @@ function readStoredWorkspace(): PersistedWorkspace | null {
     }
 }
 
-export default function Home({ assetClasses, assetBenchmarks, valuationCases }: HomeProps) {
+export default function Home({ assetClasses, assetBenchmarks, valuationCases, crises }: HomeProps) {
     const initialData = useMemo(() => {
         const stored = readStoredWorkspace();
         const profiler = stored?.profiler ?? getDefaultProfiler();
         const compounding = stored?.compounding ?? getDefaultCompounding(profiler, assetBenchmarks);
         const activeTab: SimulatorTab =
-            stored?.activeTab === 'compounding' || stored?.activeTab === 'antifomo'
+            stored?.activeTab === 'compounding' ||
+            stored?.activeTab === 'antifomo' ||
+            stored?.activeTab === 'disiplin'
                 ? stored.activeTab
                 : 'profiler';
 
@@ -140,53 +152,34 @@ export default function Home({ assetClasses, assetBenchmarks, valuationCases }: 
 
     return (
         <AppLayout>
-            <Head title="Bagi Pos Uang, Hitung Hasil Nabung & Cek Anti-FOMO" />
+            <Head title="Bagi Pos Uang, Hitung Hasil Nabung & Uji Ketahanan" />
 
-            <div className="space-y-6">
-                <HeroSection assetClasses={assetClasses} />
+            <div className="space-y-8">
+                <HeroSection assetClasses={assetClasses} onSelectTab={setActiveTab} />
 
-                <div id="simulator-workspace" className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
+                <div id="simulator-workspace" className="scroll-mt-6 space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
                         <nav className="-mb-px flex flex-wrap gap-6">
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('profiler')}
-                                className={`border-b-2 px-1 py-3 text-sm font-medium transition ${
-                                    activeTab === 'profiler'
-                                        ? 'border-emerald-600 text-emerald-700'
-                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                                }`}
-                            >
-                                01. Modul A &mdash; Bagi Pos Uang
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('compounding')}
-                                className={`border-b-2 px-1 py-3 text-sm font-medium transition ${
-                                    activeTab === 'compounding'
-                                        ? 'border-emerald-600 text-emerald-700'
-                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                                }`}
-                            >
-                                02. Modul B &mdash; Hitung Hasil Nabung
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('antifomo')}
-                                className={`border-b-2 px-1 py-3 text-sm font-medium transition ${
-                                    activeTab === 'antifomo'
-                                        ? 'border-emerald-600 text-emerald-700'
-                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                                }`}
-                            >
-                                03. Modul C &mdash; Cek Aman vs Jebakan
-                            </button>
+                            {WORKSPACE_TABS.map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`border-b-2 px-1 py-3 text-sm font-medium transition ${
+                                        activeTab === tab.id
+                                            ? 'border-emerald-600 text-emerald-700'
+                                            : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
                         </nav>
 
                         <button
                             type="button"
                             onClick={handleResetDefaults}
-                            className="pb-2 text-xs text-gray-500 hover:text-gray-800 sm:pb-0"
+                            className="pb-2 text-xs text-slate-500 hover:text-slate-800 sm:pb-0"
                         >
                             Reset Simulasi
                         </button>
@@ -218,6 +211,14 @@ export default function Home({ assetClasses, assetBenchmarks, valuationCases }: 
                             fixedBenchmarkPct={assetBenchmarks?.fixed ?? 6.4}
                             equityBenchmarkPct={assetBenchmarks?.equity ?? 11.5}
                             valuationCases={valuationCases}
+                        />
+                    )}
+
+                    {activeTab === 'disiplin' && (
+                        <DisciplineModule
+                            defaultMonthlyBudget={profiler.monthlyBudget}
+                            equityBenchmarkPct={assetBenchmarks?.equity ?? 11.5}
+                            crises={crises}
                         />
                     )}
                 </div>
