@@ -7,6 +7,11 @@
 
         <title inertia>{{ config('app.name', 'SadarAset') }}</title>
 
+        <link rel="icon" type="image/png" href="{{ asset('sadarasetlogo.png') }}?v=1">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('sadarasetlogo.png') }}?v=1">
+        <link rel="apple-touch-icon" href="{{ asset('sadarasetlogo.png') }}?v=1">
+        <link rel="stylesheet" href="">
+
         @if (file_exists(public_path('build/fonts-manifest.json')))
             @fonts
         @endif
