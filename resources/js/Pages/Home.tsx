@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { calculateAssetAllocation, ENGINE_CONSTANTS } from '../financial-engine';
 import AppLayout from '../Layouts/AppLayout';
 import AntiFomoModule from '../Components/AntiFomoModule';
@@ -13,6 +13,7 @@ import type {
     CompoundingState,
     HistoricalCrisis,
     ProfilerState,
+    SharedPageProps,
     SimulatorTab,
     ValuationCase,
 } from '../types';
@@ -90,6 +91,9 @@ function readStoredWorkspace(): PersistedWorkspace | null {
 }
 
 export default function Home({ assetClasses, assetBenchmarks, valuationCases, crises }: HomeProps) {
+    const { props } = usePage<SharedPageProps>();
+    const authUser = props.auth?.user ?? null;
+
     const initialData = useMemo(() => {
         const stored = readStoredWorkspace();
         const profiler = stored?.profiler ?? getDefaultProfiler();
@@ -148,6 +152,27 @@ export default function Home({ assetClasses, assetBenchmarks, valuationCases, cr
         setProfiler(nextProfiler);
         setCompounding(nextCompounding);
         setActiveTab('profiler');
+    }
+
+    function handleSaveCurrentBlueprint() {
+        const allocation = calculateAssetAllocation({
+            age: profiler.age,
+            monthlyBudget: profiler.monthlyBudget,
+            burdenCategory: profiler.burdenCategory,
+            assetBenchmarks,
+        });
+
+        router.post('/blueprint', {
+            profile_age: profiler.age,
+            burden_category: profiler.burdenCategory,
+            monthly_budget: compounding.monthlyContribution,
+            target_future_value: compounding.targetAmount,
+            target_horizon_years: compounding.years,
+            allocation_cash_pct: allocation.allocation.cashPct,
+            allocation_fixed_pct: allocation.allocation.fixedPct,
+            allocation_equity_pct: allocation.allocation.equityPct,
+            behavioral_contract_signed: false,
+        });
     }
 
     return (
@@ -221,6 +246,34 @@ export default function Home({ assetClasses, assetBenchmarks, valuationCases, cr
                             crises={crises}
                         />
                     )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white px-5 py-4">
+                        <div className="text-xs">
+                            <p className="font-semibold text-slate-900">
+                                Simpan Hasil Simulasi Ini ke Ruang Investor?
+                            </p>
+                            <p className="mt-0.5 text-slate-500">
+                                Simpan pembagian aset, tandatangani komitmen anti-FOMO, dan cetak Blueprint 1-Halaman A4.
+                            </p>
+                        </div>
+
+                        {authUser ? (
+                            <button
+                                type="button"
+                                onClick={handleSaveCurrentBlueprint}
+                                className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                            >
+                                Simpan ke Ruang Investor
+                            </button>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                            >
+                                Masuk / Daftar untuk Simpan
+                            </Link>
+                        )}
+                    </div>
                 </div>
             </div>
         </AppLayout>

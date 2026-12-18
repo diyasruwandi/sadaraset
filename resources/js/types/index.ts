@@ -61,6 +61,54 @@ export interface LiteracyQuizQuestion {
     explanation: string;
 }
 
+export interface AuthUser {
+    id: number;
+    name: string;
+    email: string;
+}
+
+export interface FlashMessages {
+    success?: string | null;
+    error?: string | null;
+}
+
+export interface SharedPageProps {
+    auth: {
+        user: AuthUser | null;
+    };
+    flash: FlashMessages;
+    [key: string]: unknown;
+}
+
+export interface FinancialBlueprint {
+    id: number;
+    user_id: number;
+    profile_age: number;
+    burden_category: 0 | 1 | 2;
+    monthly_budget: string | number;
+    target_future_value: string | number;
+    target_horizon_years: number;
+    allocation_cash_pct: string | number;
+    allocation_fixed_pct: string | number;
+    allocation_equity_pct: string | number;
+    behavioral_contract_signed: boolean;
+    created_at: string;
+}
+
+export type TargetAssetCode = 'RDPU' | 'SBN' | 'GOLD' | 'INDEX_STOCK';
+export type EmotionalState = 'Tenang' | 'Cemas' | 'Serakah' | 'FOMO';
+
+export interface DisciplineLog {
+    id: number;
+    user_id: number;
+    log_date: string;
+    nominal_invested: string | number;
+    target_asset_class: TargetAssetCode;
+    disciplined_status: boolean;
+    emotional_state: EmotionalState;
+    created_at: string;
+}
+
 export type SimulatorTab = 'profiler' | 'compounding' | 'antifomo' | 'disiplin';
 
 export interface ProfilerState {
